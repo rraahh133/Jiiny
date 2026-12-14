@@ -17,7 +17,7 @@ pub fn run() {
             let data_dir = app
                 .path()
                 .app_data_dir()
-                .map_err(|e| std::io::Error::new(std::io::ErrorKind::Other, e.to_string()))?;
+                .map_err(|e| std::io::Error::other(e.to_string()))?;
             std::fs::create_dir_all(&data_dir)?;
 
             let cfg = Config {
@@ -27,11 +27,11 @@ pub fn run() {
                     api_key: None,
                     model: "gpt-4o-mini".to_string(),
                 },
-                max_concurrent: 4,
+                max_concurrent: 3,
             };
 
             let engine = tauri::async_runtime::block_on(Engine::open(cfg))
-                .map_err(|e| std::io::Error::new(std::io::ErrorKind::Other, e.to_string()))?;
+                .map_err(|e| std::io::Error::other(e.to_string()))?;
 
             let mut rx = engine.subscribe();
             let handle = app.handle().clone();

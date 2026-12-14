@@ -18,11 +18,12 @@ pub async fn get_settings(state: State<'_, AppState>) -> Result<Settings, String
 }
 
 #[tauri::command]
-pub async fn update_settings(
-    state: State<'_, AppState>,
-    settings: Settings,
-) -> Result<(), String> {
-    state.engine.update_settings(settings).await.map_err(map_err)
+pub async fn update_settings(state: State<'_, AppState>, settings: Settings) -> Result<(), String> {
+    state
+        .engine
+        .update_settings(settings)
+        .await
+        .map_err(map_err)
 }
 
 #[tauri::command]
@@ -129,11 +130,7 @@ pub async fn task_update(
     id: String,
     status: TaskStatus,
 ) -> Result<Task, String> {
-    state
-        .engine
-        .task_update(&id, status)
-        .await
-        .map_err(map_err)
+    state.engine.task_update(&id, status).await.map_err(map_err)
 }
 
 #[tauri::command]
