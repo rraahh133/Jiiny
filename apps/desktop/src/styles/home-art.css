@@ -32,7 +32,7 @@
 
 .art-stack {
   position: absolute;
-  width: 120px;
+  width: 132px;
   left: 2.5%;
   bottom: 7%;
   opacity: 0.9;
@@ -40,7 +40,7 @@
 
 .art-box {
   position: absolute;
-  width: 96px;
+  width: 132px;
   right: 6%;
   top: 14%;
   opacity: 0.85;
@@ -165,8 +165,71 @@
   }
 }
 
-@media (max-width: 1180px) {
-  .art-stack {
+.home-hero {
+  container-type: inline-size;
+}
+
+@container (max-width: 1100px) {
+  .art-stack,
+  .art-box {
     display: none;
+  }
+}
+
+.art-visor {
+  fill: #133c7e;
+}
+
+.art-eye {
+  fill: #8fb0ff;
+}
+
+.art-antenna {
+  stroke: rgba(19, 60, 126, 0.35);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.art-link {
+  stroke: #8fb0ff;
+  stroke-width: 1.5;
+  stroke-dasharray: 3 4;
+}
+
+.art-pad-ring {
+  fill: none;
+  stroke: #8fb0ff;
+  stroke-width: 1.5;
+  opacity: 0.7;
+}
+
+.art-beam {
+  fill: rgba(143, 176, 255, 0.18);
+}
+
+.art-agent-head {
+  animation: art-float 5s var(--ease) infinite;
+}
+
+[data-theme="dark"] .art-visor {
+  fill: #070d1d;
+}
+
+[data-theme="dark"] .art-eye {
+  fill: #a9c2ff;
+  filter: drop-shadow(0 0 3px rgba(143, 176, 255, 0.9));
+}
+
+[data-theme="dark"] .art-antenna {
+  stroke: rgba(143, 176, 255, 0.4);
+}
+
+[data-theme="dark"] .art-beam {
+  fill: rgba(74, 122, 212, 0.14);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .art-agent-head {
+    animation: none;
   }
 }

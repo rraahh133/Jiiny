@@ -1,6 +1,6 @@
 import { PlusIcon, TrashIcon } from "../../components/Icons";
 import { HomeIcon } from "../home/HomeIcons";
-import { ServerStack } from "../home/illustrations";
+import { AgentBot } from "../home/illustrations";
 import { StatusChip } from "../../components/StatusChip";
 import type { SessionInfo } from "../../types";
 import { folderName } from "../../utils/format";
@@ -38,7 +38,7 @@ export function SessionList({ sessions, selectedId, onSelect, onCreate, onDelete
       <div className="session-list">
         {sessions.length === 0 ? (
           <div className="session-guide">
-            <ServerStack className="session-guide-art" />
+            <AgentBot className="session-guide-art" />
             {[
               ["Pick a workspace", "Click New and choose the folder agents may work in."],
               ["Ask or pick a workflow", "Describe a goal on Home or start from a template."],

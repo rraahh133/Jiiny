@@ -15,35 +15,50 @@ export function CloudBank({ className }: ArtProps) {
   );
 }
 
-export function ServerStack({ className }: ArtProps) {
-  const rows = [0, 1, 2];
+export function AgentBot({ className }: ArtProps) {
   return (
     <svg className={className} viewBox="0 0 200 210" fill="none" aria-hidden="true">
-      {rows.map((i) => {
-        const y = 30 + i * 52;
-        return (
-          <g key={i} className="art-rack">
-            <path className="art-rack-top" d={`M20 ${y}l80-22 80 22-80 22-80-22Z`} />
-            <path className="art-rack-left" d={`M20 ${y}v30l80 22v-30L20 ${y}Z`} />
-            <path className="art-rack-right" d={`M180 ${y}v30l-80 22v-30l80-22Z`} />
-            <circle className="art-led" cx={36} cy={y + 18} r={3} />
-            <circle className="art-led art-led-dim" cx={48} cy={y + 21.5} r={3} />
-            <circle className="art-led art-led-dim" cx={60} cy={y + 25} r={3} />
-            <path className="art-slot" d={`M112 ${y + 30}l52-14`} />
-          </g>
-        );
-      })}
+      <path className="art-rack-top" d="M40 172l60-17 60 17-60 17-60-17Z" />
+      <path className="art-rack-left" d="M40 172v8l60 17v-8l-60-17Z" />
+      <path className="art-rack-right" d="M160 172v8l-60 17v-8l60-17Z" />
+      <path className="art-pad-ring" d="M64 172l36-10 36 10-36 10-36-10Z" />
+      <path className="art-beam" d="M48 116l52 18 52-18 8 56-60 17-60-17 8-56Z" />
+      <g className="art-agent-head">
+        <path className="art-antenna" d="M100 50V18" />
+        <circle className="art-eye" cx={100} cy={13} r={6} />
+        <path className="art-rack-top" d="M30 50l70-20 70 20-70 20-70-20Z" />
+        <path className="art-rack-left" d="M30 50v60l70 20V70L30 50Z" />
+        <path className="art-rack-right" d="M170 50v60l-70 20V70l70-20Z" />
+        <path className="art-visor" d="M40 66l50 14v26L40 92V66Z" />
+        <ellipse className="art-eye" cx={55} cy={82} rx={4.5} ry={6} />
+        <ellipse className="art-eye" cx={75} cy={88} rx={4.5} ry={6} />
+        <path className="art-slot" d="M116 86l40-11M116 98l40-11M116 110l24-6.5" />
+      </g>
     </svg>
   );
 }
 
-export function IsoBox({ className }: ArtProps) {
+export function AgentNodes({ className }: ArtProps) {
+  const satellites = [
+    { x: 18, y: 22 },
+    { x: 122, y: 26 },
+    { x: 70, y: 108 },
+  ];
   return (
-    <svg className={className} viewBox="0 0 120 120" fill="none" aria-hidden="true">
-      <path className="art-box-top" d="M60 14l44 18-44 18-44-18 44-18Z" />
-      <path className="art-box-left" d="M16 32v46l44 20V50L16 32Z" />
-      <path className="art-box-right" d="M104 32v46L60 98V50l44-18Z" />
-      <path className="art-box-line" d="M38 41v46M82 41v46" />
+    <svg className={className} viewBox="0 0 140 124" fill="none" aria-hidden="true">
+      {satellites.map((n) => (
+        <path key={`l${n.x}`} className="art-link" d={`M70 58L${n.x} ${n.y}`} />
+      ))}
+      {satellites.map((n) => (
+        <g key={`n${n.x}`}>
+          <circle className="art-box-top" cx={n.x} cy={n.y} r={9} />
+          <circle className="art-eye" cx={n.x} cy={n.y} r={3} />
+        </g>
+      ))}
+      <rect className="art-box-left" x={50} y={42} width={40} height={32} rx={9} />
+      <rect className="art-visor" x={56} y={50} width={28} height={14} rx={5} />
+      <circle className="art-eye" cx={64} cy={57} r={2.6} />
+      <circle className="art-eye" cx={76} cy={57} r={2.6} />
     </svg>
   );
 }
@@ -82,8 +97,8 @@ export function HeroArt() {
     <div className="hero-art" aria-hidden="true">
       <CloudBank className="art-clouds art-clouds-left" />
       <CloudBank className="art-clouds art-clouds-right" />
-      <ServerStack className="art-stack art-stack-left" />
-      <IsoBox className="art-box art-box-right" />
+      <AgentBot className="art-stack art-stack-left" />
+      <AgentNodes className="art-box art-box-right" />
       <FloatingDots />
     </div>
   );
