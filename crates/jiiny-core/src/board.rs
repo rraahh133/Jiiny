@@ -121,7 +121,9 @@ mod tests {
 
     use tempfile::TempDir;
 
-    use crate::{Config, Engine, EngineEvent, ProviderConfig, ScriptedClient, ScriptedResponse, TaskStatus};
+    use crate::{
+        Config, Engine, EngineEvent, ProviderConfig, ScriptedClient, ScriptedResponse, TaskStatus,
+    };
 
     #[tokio::test]
     async fn task_run_moves_task_to_done() {

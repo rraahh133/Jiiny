@@ -62,18 +62,11 @@ pub async fn list_dir(workspace: &Path, raw_path: &str) -> Result<String> {
     .map_err(|e| Error::Internal(format!("list_dir worker failed: {e}")))?
 }
 
-fn search_recursive(
-    root: &Path,
-    dir: &Path,
-    pattern: &str,
-    hits: &mut Vec<String>,
-) -> Result<()> {
+fn search_recursive(root: &Path, dir: &Path, pattern: &str, hits: &mut Vec<String>) -> Result<()> {
     if hits.len() >= MAX_SEARCH_HITS {
         return Ok(());
     }
-    let mut entries: Vec<_> = std::fs::read_dir(dir)?
-        .filter_map(|e| e.ok())
-        .collect();
+    let mut entries: Vec<_> = std::fs::read_dir(dir)?.filter_map(|e| e.ok()).collect();
     entries.sort_by_key(|e| e.file_name());
 
     for entry in entries {
@@ -123,7 +116,9 @@ fn search_recursive(
 
 pub async fn search(workspace: &Path, pattern: &str, raw_path: Option<&str>) -> Result<String> {
     if pattern.is_empty() {
-        return Err(Error::InvalidInput("search pattern must not be empty".into()));
+        return Err(Error::InvalidInput(
+            "search pattern must not be empty".into(),
+        ));
     }
     let resolved = resolve_workspace_path(workspace, raw_path.unwrap_or("."), true)?;
     let canon_ws = if workspace.exists() {
@@ -162,11 +157,19 @@ pub async fn search(workspace: &Path, pattern: &str, raw_path: Option<&str>) -> 
     .map_err(|e| Error::Internal(format!("search worker failed: {e}")))?
 }
 
-pub async fn run_shell(workspace: &Path, command: &str, timeout_sec: Option<u64>) -> Result<String> {
+pub async fn run_shell(
+    workspace: &Path,
+    command: &str,
+    timeout_sec: Option<u64>,
+) -> Result<String> {
     if command.trim().is_empty() {
         return Err(Error::InvalidInput("command must not be empty".into()));
     }
-    let timeout = Duration::from_secs(timeout_sec.unwrap_or(DEFAULT_SHELL_TIMEOUT_SEC).clamp(1, 600));
+    let timeout = Duration::from_secs(
+        timeout_sec
+            .unwrap_or(DEFAULT_SHELL_TIMEOUT_SEC)
+            .clamp(1, 600),
+    );
     let mut cmd = if cfg!(windows) {
         let mut c = Command::new("cmd");
         c.args(["/C", command]);

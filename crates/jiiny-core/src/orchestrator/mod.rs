@@ -72,7 +72,9 @@ impl Orchestrator {
         workspace: &Path,
         paths: Vec<String>,
     ) -> Result<Vec<String>> {
-        self.claims.claim(engine, session_id, workspace, paths).await
+        self.claims
+            .claim(engine, session_id, workspace, paths)
+            .await
     }
 
     pub async fn check_write_access(
@@ -180,7 +182,8 @@ impl Orchestrator {
                 let summary = if ok {
                     turn.final_text
                 } else {
-                    turn.error.unwrap_or_else(|| turn.status.as_str().to_string())
+                    turn.error
+                        .unwrap_or_else(|| turn.status.as_str().to_string())
                 };
                 SubagentOutcome {
                     child_id: bg_child_id.clone(),
@@ -283,7 +286,9 @@ async fn wait_for_outcome(
             return Ok(outcome);
         }
         if rx.changed().await.is_err() {
-            return Err(Error::Internal("subagent channel closed unexpectedly".into()));
+            return Err(Error::Internal(
+                "subagent channel closed unexpectedly".into(),
+            ));
         }
     }
 }

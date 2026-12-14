@@ -26,10 +26,7 @@ pub enum Error {
     PathEscape(String),
 
     #[error("path conflict on {paths:?}: held by session {held_by}")]
-    PathConflict {
-        paths: Vec<String>,
-        held_by: String,
-    },
+    PathConflict { paths: Vec<String>, held_by: String },
 
     #[error("turn cancelled")]
     Cancelled,

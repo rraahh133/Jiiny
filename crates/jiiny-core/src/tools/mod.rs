@@ -114,9 +114,7 @@ pub async fn execute_tool(ctx: &ToolContext, name: &str, raw_args: &str) -> Resu
         }
         "delegate" => {
             if !ctx.allow_delegate {
-                return Err(Error::Tool(
-                    "nested subagent delegation is disabled".into(),
-                ));
+                return Err(Error::Tool("nested subagent delegation is disabled".into()));
             }
             let role = require_str(&args, "role")?.to_string();
             let task = require_str(&args, "task")?.to_string();
@@ -137,19 +135,14 @@ pub async fn execute_tool(ctx: &ToolContext, name: &str, raw_args: &str) -> Resu
         }
         "subagent_wait" => {
             if !ctx.allow_delegate {
-                return Err(Error::Tool(
-                    "nested subagent delegation is disabled".into(),
-                ));
+                return Err(Error::Tool("nested subagent delegation is disabled".into()));
             }
-            let child_ids = args
-                .get("childIds")
-                .and_then(Value::as_array)
-                .map(|arr| {
-                    arr.iter()
-                        .filter_map(Value::as_str)
-                        .map(String::from)
-                        .collect::<Vec<_>>()
-                });
+            let child_ids = args.get("childIds").and_then(Value::as_array).map(|arr| {
+                arr.iter()
+                    .filter_map(Value::as_str)
+                    .map(String::from)
+                    .collect::<Vec<_>>()
+            });
             let timeout = args.get("timeoutSec").and_then(Value::as_u64);
             let outcomes = ctx
                 .engine

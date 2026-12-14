@@ -47,7 +47,11 @@ fn make_claim_key(canon_ws: &Path, rel: &str) -> String {
     }
 }
 
-pub fn resolve_workspace_path(workspace: &Path, raw: &str, allow_root: bool) -> Result<ResolvedPath> {
+pub fn resolve_workspace_path(
+    workspace: &Path,
+    raw: &str,
+    allow_root: bool,
+) -> Result<ResolvedPath> {
     let trimmed = raw.trim();
     if trimmed.is_empty() && !allow_root {
         return Err(Error::InvalidInput("path must not be empty".into()));
@@ -118,7 +122,11 @@ pub fn resolve_workspace_path(workspace: &Path, raw: &str, allow_root: bool) -> 
 
     let rel = rel_parts.join("/");
     let claim_key = make_claim_key(&canon_ws, &rel);
-    Ok(ResolvedPath { abs, rel, claim_key })
+    Ok(ResolvedPath {
+        abs,
+        rel,
+        claim_key,
+    })
 }
 
 #[cfg(test)]
@@ -129,7 +137,9 @@ mod tests {
     use serde_json::json;
     use tempfile::TempDir;
 
-    use crate::{Config, Engine, EngineEvent, ProviderConfig, ScriptedClient, ScriptedResponse, ToolCall};
+    use crate::{
+        Config, Engine, EngineEvent, ProviderConfig, ScriptedClient, ScriptedResponse, ToolCall,
+    };
 
     #[tokio::test]
     async fn path_escape_is_rejected() {
@@ -153,19 +163,27 @@ mod tests {
         };
         let engine = Engine::open_with_llm(cfg, llm).await.unwrap();
         let mut rx = engine.subscribe();
-        let session = engine.create_session(Some("Escape".into()), ws).await.unwrap();
+        let session = engine
+            .create_session(Some("Escape".into()), ws)
+            .await
+            .unwrap();
         engine.send(&session.id, "try escape".into()).await.unwrap();
 
         let mut rejected = false;
         tokio::time::timeout(Duration::from_secs(5), async {
             while let Ok(ev) = rx.recv().await {
                 match ev {
-                    EngineEvent::ToolResult { call_id, ok: false, output, .. }
-                        if call_id == "esc" && output.contains("escapes workspace") =>
-                    {
+                    EngineEvent::ToolResult {
+                        call_id,
+                        ok: false,
+                        output,
+                        ..
+                    } if call_id == "esc" && output.contains("escapes workspace") => {
                         rejected = true;
                     }
-                    EngineEvent::TurnFinished { session_id, .. } if session_id == session.id => break,
+                    EngineEvent::TurnFinished { session_id, .. } if session_id == session.id => {
+                        break
+                    }
                     _ => {}
                 }
             }

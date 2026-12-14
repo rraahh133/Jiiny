@@ -108,6 +108,9 @@ mod tests {
         })
         .await
         .unwrap();
-        assert_eq!(observed_key.lock().unwrap().as_deref(), Some("sk-live-secret-9876"));
+        assert_eq!(
+            observed_key.lock().unwrap().as_deref(),
+            Some("sk-live-secret-9876")
+        );
     }
 }

@@ -99,8 +99,14 @@ mod tests {
 
         let engine = Engine::open_with_llm(test_cfg(&dir, 3), llm).await.unwrap();
         let mut rx = engine.subscribe();
-        let session = engine.create_session(Some("Files".into()), ws.clone()).await.unwrap();
-        engine.send(&session.id, "Write and read notes.txt".into()).await.unwrap();
+        let session = engine
+            .create_session(Some("Files".into()), ws.clone())
+            .await
+            .unwrap();
+        engine
+            .send(&session.id, "Write and read notes.txt".into())
+            .await
+            .unwrap();
 
         let events = wait_events_until(&mut rx, |ev| {
             matches!(ev, EngineEvent::TurnFinished { session_id, .. } if session_id == &session.id)
@@ -111,10 +117,15 @@ mod tests {
             e,
             EngineEvent::TurnFinished { session_id, status: SessionStatus::Done } if session_id == &session.id
         )));
-        assert_eq!(std::fs::read_to_string(ws.join("notes.txt")).unwrap(), "hello jiiny");
+        assert_eq!(
+            std::fs::read_to_string(ws.join("notes.txt")).unwrap(),
+            "hello jiiny"
+        );
 
         let transcript = engine.transcript(&session.id).await.unwrap();
-        assert!(transcript.iter().any(|m| m.role == MessageRole::Tool && m.content == "hello jiiny"));
+        assert!(transcript
+            .iter()
+            .any(|m| m.role == MessageRole::Tool && m.content == "hello jiiny"));
         assert_eq!(transcript.last().unwrap().content, "Read back: hello jiiny");
     }
 
@@ -149,14 +160,22 @@ mod tests {
                     .find(|m| m.role == MessageRole::Tool)
                     .map(|m| m.content.clone())
                     .unwrap_or_default();
-                Ok(ScriptedResponse::text(format!("Parent received: {child_out}")))
+                Ok(ScriptedResponse::text(format!(
+                    "Parent received: {child_out}"
+                )))
             }
         }));
 
         let engine = Engine::open_with_llm(test_cfg(&dir, 3), llm).await.unwrap();
         let mut rx = engine.subscribe();
-        let parent = engine.create_session(Some("Parent".into()), ws).await.unwrap();
-        engine.send(&parent.id, "Delegate task".into()).await.unwrap();
+        let parent = engine
+            .create_session(Some("Parent".into()), ws)
+            .await
+            .unwrap();
+        engine
+            .send(&parent.id, "Delegate task".into())
+            .await
+            .unwrap();
 
         let events = wait_events_until(&mut rx, |ev| {
             matches!(ev, EngineEvent::TurnFinished { session_id, .. } if session_id == &parent.id)
@@ -178,7 +197,10 @@ mod tests {
         assert_eq!(children.len(), 1);
         assert_eq!(children[0].status, SessionStatus::Done);
         let transcript = engine.transcript(&parent.id).await.unwrap();
-        assert_eq!(transcript.last().unwrap().content, "Parent received: Child answer: 42");
+        assert_eq!(
+            transcript.last().unwrap().content,
+            "Parent received: Child answer: 42"
+        );
     }
 
     #[tokio::test]
@@ -210,19 +232,24 @@ mod tests {
 
         let engine = Engine::open_with_llm(test_cfg(&dir, 3), llm).await.unwrap();
         let mut rx = engine.subscribe();
-        let sa = engine.create_session(Some("A".into()), ws.clone()).await.unwrap();
+        let sa = engine
+            .create_session(Some("A".into()), ws.clone())
+            .await
+            .unwrap();
         let sb = engine.create_session(Some("B".into()), ws).await.unwrap();
 
         engine.send(&sa.id, "session-a".into()).await.unwrap();
-        wait_events_until(&mut rx, |ev| {
-            matches!(ev, EngineEvent::PathsClaimed { session_id, .. } if session_id == &sa.id)
-        })
+        wait_events_until(
+            &mut rx,
+            |ev| matches!(ev, EngineEvent::PathsClaimed { session_id, .. } if session_id == &sa.id),
+        )
         .await;
 
         engine.send(&sb.id, "session-b".into()).await.unwrap();
-        let events = wait_events_until(&mut rx, |ev| {
-            matches!(ev, EngineEvent::TurnFinished { session_id, .. } if session_id == &sb.id)
-        })
+        let events = wait_events_until(
+            &mut rx,
+            |ev| matches!(ev, EngineEvent::TurnFinished { session_id, .. } if session_id == &sb.id),
+        )
         .await;
 
         assert!(events.iter().any(|e| matches!(
@@ -247,7 +274,11 @@ mod tests {
             if sys.contains("Assigned role: Worker") {
                 return Ok(ScriptedResponse::text("worker ok").with_delay(90));
             }
-            let tool_count = req.messages.iter().filter(|m| m.role == MessageRole::Tool).count();
+            let tool_count = req
+                .messages
+                .iter()
+                .filter(|m| m.role == MessageRole::Tool)
+                .count();
             match tool_count {
                 0 => Ok(ScriptedResponse::with_tool_calls(vec![
                     ToolCall {
@@ -274,8 +305,14 @@ mod tests {
 
         let engine = Engine::open_with_llm(test_cfg(&dir, 1), llm).await.unwrap();
         let mut rx = engine.subscribe();
-        let parent = engine.create_session(Some("Boss".into()), ws).await.unwrap();
-        engine.send(&parent.id, "run two workers".into()).await.unwrap();
+        let parent = engine
+            .create_session(Some("Boss".into()), ws)
+            .await
+            .unwrap();
+        engine
+            .send(&parent.id, "run two workers".into())
+            .await
+            .unwrap();
 
         let events = wait_events_until(&mut rx, |ev| {
             matches!(ev, EngineEvent::TurnFinished { session_id, .. } if session_id == &parent.id)

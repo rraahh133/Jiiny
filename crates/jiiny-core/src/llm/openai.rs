@@ -240,56 +240,67 @@ impl LlmClient for OpenAiClient {
             }
         };
 
-        let state = (response.bytes_stream(), String::new(), BTreeMap::<usize, PartialToolCall>::new(), false);
+        let state = (
+            response.bytes_stream(),
+            String::new(),
+            BTreeMap::<usize, PartialToolCall>::new(),
+            false,
+        );
 
-        let chunk_stream = stream::unfold(state, |(mut bytes, mut buf, mut partials, done)| async move {
-            if done {
-                return None;
-            }
-            loop {
-                match bytes.next().await {
-                    Some(Ok(b)) => {
-                        buf.push_str(&String::from_utf8_lossy(&b));
-                        let mut out = Vec::new();
-                        while let Some(pos) = buf.find('\n') {
-                            let line = buf[..pos].trim_end_matches('\r').to_string();
-                            buf.drain(..=pos);
-                            if let Some(data) = line.strip_prefix("data:") {
-                                let trimmed = data.trim();
-                                if trimmed == "[DONE]" {
-                                    drain_tool_calls(&mut partials, &mut out);
-                                    return Some((stream::iter(out), (bytes, buf, partials, true)));
+        let chunk_stream = stream::unfold(
+            state,
+            |(mut bytes, mut buf, mut partials, done)| async move {
+                if done {
+                    return None;
+                }
+                loop {
+                    match bytes.next().await {
+                        Some(Ok(b)) => {
+                            buf.push_str(&String::from_utf8_lossy(&b));
+                            let mut out = Vec::new();
+                            while let Some(pos) = buf.find('\n') {
+                                let line = buf[..pos].trim_end_matches('\r').to_string();
+                                buf.drain(..=pos);
+                                if let Some(data) = line.strip_prefix("data:") {
+                                    let trimmed = data.trim();
+                                    if trimmed == "[DONE]" {
+                                        drain_tool_calls(&mut partials, &mut out);
+                                        return Some((
+                                            stream::iter(out),
+                                            (bytes, buf, partials, true),
+                                        ));
+                                    }
+                                    if !trimmed.is_empty() {
+                                        process_sse_data(trimmed, &mut partials, &mut out);
+                                    }
                                 }
-                                if !trimmed.is_empty() {
+                            }
+                            if !out.is_empty() {
+                                return Some((stream::iter(out), (bytes, buf, partials, false)));
+                            }
+                        }
+                        Some(Err(e)) => {
+                            let out = vec![Err(Error::Http(e))];
+                            return Some((stream::iter(out), (bytes, buf, partials, true)));
+                        }
+                        None => {
+                            let mut out = Vec::new();
+                            if let Some(data) = buf.trim().strip_prefix("data:") {
+                                let trimmed = data.trim();
+                                if !trimmed.is_empty() && trimmed != "[DONE]" {
                                     process_sse_data(trimmed, &mut partials, &mut out);
                                 }
                             }
-                        }
-                        if !out.is_empty() {
-                            return Some((stream::iter(out), (bytes, buf, partials, false)));
-                        }
-                    }
-                    Some(Err(e)) => {
-                        let out = vec![Err(Error::Http(e))];
-                        return Some((stream::iter(out), (bytes, buf, partials, true)));
-                    }
-                    None => {
-                        let mut out = Vec::new();
-                        if let Some(data) = buf.trim().strip_prefix("data:") {
-                            let trimmed = data.trim();
-                            if !trimmed.is_empty() && trimmed != "[DONE]" {
-                                process_sse_data(trimmed, &mut partials, &mut out);
+                            drain_tool_calls(&mut partials, &mut out);
+                            if out.is_empty() {
+                                return None;
                             }
+                            return Some((stream::iter(out), (bytes, buf, partials, true)));
                         }
-                        drain_tool_calls(&mut partials, &mut out);
-                        if out.is_empty() {
-                            return None;
-                        }
-                        return Some((stream::iter(out), (bytes, buf, partials, true)));
                     }
                 }
-            }
-        })
+            },
+        )
         .flatten();
 
         Ok(Box::pin(chunk_stream))

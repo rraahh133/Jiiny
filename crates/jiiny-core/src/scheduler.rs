@@ -21,10 +21,14 @@ pub async fn create(
     workspace: PathBuf,
 ) -> Result<Schedule> {
     if name.trim().is_empty() {
-        return Err(Error::InvalidInput("schedule name must not be empty".into()));
+        return Err(Error::InvalidInput(
+            "schedule name must not be empty".into(),
+        ));
     }
     if prompt.trim().is_empty() {
-        return Err(Error::InvalidInput("schedule prompt must not be empty".into()));
+        return Err(Error::InvalidInput(
+            "schedule prompt must not be empty".into(),
+        ));
     }
     if every_minutes == 0 {
         return Err(Error::InvalidInput(

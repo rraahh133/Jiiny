@@ -53,7 +53,11 @@ mod tests {
 
         let llm = Arc::new(ScriptedClient::from_fn(|req| {
             let sys = &req.messages[0].content;
-            let tool_results = req.messages.iter().filter(|m| m.role == MessageRole::Tool).count();
+            let tool_results = req
+                .messages
+                .iter()
+                .filter(|m| m.role == MessageRole::Tool)
+                .count();
             if sys.contains("Assigned role: Reader") {
                 if tool_results == 0 {
                     return Ok(ScriptedResponse::with_tool_calls(vec![ToolCall {
@@ -90,8 +94,14 @@ mod tests {
         };
         let engine = Engine::open_with_llm(cfg, llm).await.unwrap();
         let mut rx = engine.subscribe();
-        let parent = engine.create_session(Some("Metrics".into()), ws).await.unwrap();
-        engine.send(&parent.id, "run workflow".into()).await.unwrap();
+        let parent = engine
+            .create_session(Some("Metrics".into()), ws)
+            .await
+            .unwrap();
+        engine
+            .send(&parent.id, "run workflow".into())
+            .await
+            .unwrap();
 
         tokio::time::timeout(Duration::from_secs(5), async {
             while let Ok(ev) = rx.recv().await {
