@@ -24,7 +24,7 @@ interface ChatViewProps {
   subagentsByParent: Record<string, SessionInfo[]>;
   onGoHome: () => void;
   onStart: (prompt: string) => Promise<void>;
-  onNavigate: (tab: "schedules" | "board" | "orchestra") => void;
+  onNavigate: (tab: "schedules" | "board" | "orchestra" | "memory") => void;
 }
 
 export function ChatView({

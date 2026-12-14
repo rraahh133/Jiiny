@@ -6,7 +6,7 @@ import { folderName, formatDateTime } from "../../utils/format";
 import { ArrowRightIcon } from "./HomeIcons";
 import { HomeStats } from "./HomeStats";
 import { HowItWorks } from "./HowItWorks";
-import { HeroArt } from "./illustrations";
+import { AgentNodes, HeroArt } from "./illustrations";
 import { WORKFLOWS, type Workflow } from "./workflows";
 
 interface HomeViewProps {
@@ -15,7 +15,7 @@ interface HomeViewProps {
   subagentsByParent: Record<string, SessionInfo[]>;
   onStart: (prompt: string) => Promise<void>;
   onOpenSession: (id: string) => void;
-  onNavigate: (tab: "schedules" | "board" | "orchestra") => void;
+  onNavigate: (tab: "schedules" | "board" | "orchestra" | "memory") => void;
 }
 
 export function HomeView({
@@ -54,6 +54,13 @@ export function HomeView({
       el.focus();
       el.setSelectionRange(el.value.length, el.value.length);
     });
+  };
+
+  const focusPrompt = () => {
+    const el = inputRef.current;
+    if (!el) return;
+    el.scrollIntoView({ behavior: "smooth", block: "center" });
+    el.focus({ preventScroll: true });
   };
 
   const recent = sessions.slice(0, 5);
@@ -107,7 +114,12 @@ export function HomeView({
         </div>
       </section>
 
-      <HomeStats sessions={sessions} tasks={tasks} subagentsByParent={subagentsByParent} />
+      <HomeStats
+        sessions={sessions}
+        tasks={tasks}
+        subagentsByParent={subagentsByParent}
+        onNavigate={onNavigate}
+      />
 
       <section aria-label="Quick-start workflows">
         <div className="home-section-head">
@@ -135,9 +147,16 @@ export function HomeView({
             <span className="mono home-count">{sessions.length}</span>
           </div>
           {recent.length === 0 ? (
-            <p className="home-panel-empty">
-              No sessions yet. Start one above or pick a workflow.
-            </p>
+            <div className="recent-empty">
+              <AgentNodes className="recent-empty-art" />
+              <div className="recent-empty-title">No sessions yet</div>
+              <p className="recent-empty-text">
+                Your conversations with agents show up here, with their workspace and status.
+              </p>
+              <button type="button" className="btn btn-secondary btn-sm" onClick={focusPrompt}>
+                Write a goal
+              </button>
+            </div>
           ) : (
             <ul className="recent-list">
               {recent.map((s) => (

@@ -57,29 +57,6 @@
   color: var(--text-muted);
 }
 
-.how-flow {
-  list-style: none;
-  margin: var(--sp-xs) 0 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-}
-
-.how-step {
-  position: relative;
-  display: flex;
-  gap: var(--sp-md);
-  padding-bottom: var(--sp-md);
-}
-
-.how-connector {
-  position: absolute;
-  left: 15px;
-  top: 34px;
-  bottom: 2px;
-  border-left: 1px dashed var(--periwinkle);
-}
-
 .how-step-title {
   font-family: var(--font-display);
   font-weight: 500;
