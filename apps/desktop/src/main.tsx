@@ -15,6 +15,9 @@ import "./styles/transcript.css";
 import "./styles/orchestra.css";
 import "./styles/board.css";
 import "./styles/views.css";
+import "./styles/home.css";
+import "./styles/home-parts.css";
+import "./styles/home-art.css";
 import { App } from "./App";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(

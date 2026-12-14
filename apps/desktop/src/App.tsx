@@ -45,6 +45,22 @@ export function App() {
     }
   };
 
+  const handleStart = async (prompt: string) => {
+    try {
+      const folder = await api.pickFolder();
+      if (!folder) return;
+      const title = prompt.length > 48 ? `${prompt.slice(0, 47).trimEnd()}…` : prompt;
+      const created = await api.createSession(folder, title);
+      store.setSessions((prev) => [created, ...prev]);
+      store.setSelectedSessionId(created.id);
+      setTab("chat");
+      await api.sendMessage(created.id, prompt);
+      store.refreshTranscript(created.id);
+    } catch (e) {
+      reportError(String(e));
+    }
+  };
+
   const handleDeleteSession = async (id: string) => {
     try {
       await api.deleteSession(id);
@@ -128,6 +144,11 @@ export function App() {
             onSendMessage={handleSendMessage}
             onCancel={handleCancel}
             onOpenOrchestra={() => setTab("orchestra")}
+            tasks={store.tasks}
+            subagentsByParent={store.subagentsByParent}
+            onGoHome={() => store.setSelectedSessionId(null)}
+            onStart={handleStart}
+            onNavigate={setTab}
           />
         ) : null}
 

@@ -1,7 +1,8 @@
-import { EmptyState } from "../../components/EmptyState";
-import { FolderIcon, OrchestraIcon } from "../../components/Icons";
+import { OrchestraIcon } from "../../components/Icons";
 import { StatusChip } from "../../components/StatusChip";
-import type { LiveToolCall, Message, SessionInfo } from "../../types";
+import type { LiveToolCall, Message, SessionInfo, Task } from "../../types";
+import { HomeIcon } from "../home/HomeIcons";
+import { HomeView } from "../home/HomeView";
 import { Composer } from "./Composer";
 import { MessageList } from "./MessageList";
 import { MetricsPopover } from "./MetricsPopover";
@@ -19,6 +20,11 @@ interface ChatViewProps {
   onSendMessage: (id: string, text: string) => void;
   onCancel: (id: string) => void;
   onOpenOrchestra: () => void;
+  tasks: Task[];
+  subagentsByParent: Record<string, SessionInfo[]>;
+  onGoHome: () => void;
+  onStart: (prompt: string) => Promise<void>;
+  onNavigate: (tab: "schedules" | "board" | "orchestra") => void;
 }
 
 export function ChatView({
@@ -33,6 +39,11 @@ export function ChatView({
   onSendMessage,
   onCancel,
   onOpenOrchestra,
+  tasks,
+  subagentsByParent,
+  onGoHome,
+  onStart,
+  onNavigate,
 }: ChatViewProps) {
   return (
     <div className="chat-layout">
@@ -42,12 +53,23 @@ export function ChatView({
         onSelect={onSelectSession}
         onCreate={onCreateSession}
         onDelete={onDeleteSession}
+        onGoHome={onGoHome}
+        homeActive={!selectedSession}
       />
 
       <section className="chat-main" aria-label="Active session">
         {selectedSession ? (
           <>
             <header className="top-bar glass">
+              <button
+                type="button"
+                className="btn btn-ghost btn-icon top-bar-home"
+                aria-label="Back to home"
+                title="Home"
+                onClick={onGoHome}
+              >
+                <HomeIcon />
+              </button>
               <div className="top-bar-info">
                 <h1 className="top-bar-title">{selectedSession.title}</h1>
                 <div className="top-bar-meta">{selectedSession.workspace}</div>
@@ -79,15 +101,13 @@ export function ChatView({
             </div>
           </>
         ) : (
-          <EmptyState
-            icon={<FolderIcon size={22} />}
-            title="No session selected"
-            description="Pick a workspace folder to start an agent session with Jiiny Kroombox."
-            action={
-              <button type="button" className="btn btn-primary" onClick={onCreateSession}>
-                New Session
-              </button>
-            }
+          <HomeView
+            sessions={sessions}
+            tasks={tasks}
+            subagentsByParent={subagentsByParent}
+            onStart={onStart}
+            onOpenSession={onSelectSession}
+            onNavigate={onNavigate}
           />
         )}
       </section>

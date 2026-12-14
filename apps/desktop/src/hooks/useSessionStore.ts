@@ -50,7 +50,6 @@ export function useSessionStore(reportError: (message: string) => void) {
       .listSessions()
       .then((list) => {
         setSessions(list);
-        if (list.length > 0) setSelectedSessionId((cur) => cur ?? list[0].id);
       })
       .catch((e) => reportError(String(e)));
 
