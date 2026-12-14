@@ -1,0 +1,211 @@
+import { useEffect, useState } from "react";
+import { api } from "../../api";
+import { EmptyState } from "../../components/EmptyState";
+import { FolderIcon, PlusIcon, ScheduleIcon, TrashIcon } from "../../components/Icons";
+import { Modal } from "../../components/Modal";
+import type { Schedule } from "../../types";
+import { formatDateTime, formatRelativeFuture } from "../../utils/format";
+
+interface SchedulesViewProps {
+  onError: (message: string) => void;
+}
+
+export function SchedulesView({ onError }: SchedulesViewProps) {
+  const [schedules, setSchedules] = useState<Schedule[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [modalOpen, setModalOpen] = useState(false);
+
+  const [name, setName] = useState("");
+  const [prompt, setPrompt] = useState("");
+  const [everyMinutes, setEveryMinutes] = useState(60);
+  const [workspace, setWorkspace] = useState("");
+
+  const load = async () => {
+    setLoading(true);
+    try {
+      setSchedules(await api.scheduleList());
+    } catch (e) {
+      onError(String(e));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    load();
+  }, []);
+
+  const pickWorkspace = async () => {
+    try {
+      const folder = await api.pickFolder();
+      if (folder) setWorkspace(folder);
+    } catch (e) {
+      onError(String(e));
+    }
+  };
+
+  const create = async () => {
+    const mins = Math.max(1, Math.floor(Number(everyMinutes) || 1));
+    if (!name.trim() || !prompt.trim() || !workspace.trim()) return;
+    try {
+      const item = await api.scheduleCreate(name.trim(), prompt.trim(), mins, workspace.trim());
+      setSchedules((prev) => [item, ...prev]);
+      setName("");
+      setPrompt("");
+      setEveryMinutes(60);
+      setWorkspace("");
+      setModalOpen(false);
+    } catch (e) {
+      onError(String(e));
+    }
+  };
+
+  const remove = async (id: string) => {
+    try {
+      await api.scheduleDelete(id);
+      setSchedules((prev) => prev.filter((s) => s.id !== id));
+    } catch (e) {
+      onError(String(e));
+    }
+  };
+
+  return (
+    <>
+      <header className="page-header">
+        <div>
+          <h1 className="page-title">Schedules</h1>
+          <p className="page-subtitle">Recurring prompts executed automatically on a timer</p>
+        </div>
+        <button type="button" className="btn btn-primary" onClick={() => setModalOpen(true)}>
+          <PlusIcon />
+          New Schedule
+        </button>
+      </header>
+
+      <div className="page-body">
+        {loading && schedules.length === 0 ? (
+          <div style={{ color: "var(--text-muted)", fontSize: 13 }}>Loading schedules...</div>
+        ) : schedules.length === 0 ? (
+          <EmptyState
+            icon={<ScheduleIcon size={30} />}
+            title="No recurring schedules"
+            description="Schedule a recurring agent prompt to check tests, monitor logs, or summarize changes."
+            action={
+              <button type="button" className="btn btn-primary" onClick={() => setModalOpen(true)}>
+                Create Schedule
+              </button>
+            }
+          />
+        ) : (
+          <div className="list-stack">
+            {schedules.map((s) => (
+              <article key={s.id} className="card-row">
+                <div className="card-row-main">
+                  <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                    <strong style={{ fontSize: 14 }}>{s.name}</strong>
+                    <span className="scope-tag">Every {s.everyMinutes}m</span>
+                  </div>
+                  <div style={{ fontSize: 13, color: "var(--text-secondary)", whiteSpace: "pre-wrap" }}>
+                    {s.prompt}
+                  </div>
+                  <div className="card-row-meta">
+                    <span className="mono">{s.workspace}</span>
+                    <span>·</span>
+                    <span>
+                      Next run: {formatDateTime(s.nextRun)} ({formatRelativeFuture(s.nextRun)})
+                    </span>
+                    {s.lastRun ? (
+                      <>
+                        <span>·</span>
+                        <span>Last run: {formatDateTime(s.lastRun)}</span>
+                      </>
+                    ) : null}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-icon"
+                  title="Delete schedule"
+                  aria-label={`Delete ${s.name}`}
+                  onClick={() => remove(s.id)}
+                >
+                  <TrashIcon />
+                </button>
+              </article>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <Modal
+        title="New Schedule"
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        footer={
+          <>
+            <button type="button" className="btn" onClick={() => setModalOpen(false)}>
+              Cancel
+            </button>
+            <button
+              type="button"
+              className="btn btn-primary"
+              disabled={!name.trim() || !prompt.trim() || !workspace.trim()}
+              onClick={create}
+            >
+              Create
+            </button>
+          </>
+        }
+      >
+        <label className="field">
+          <span className="field-label">Name</span>
+          <input
+            className="input"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="e.g. Hourly test check"
+            autoFocus
+          />
+        </label>
+
+        <label className="field">
+          <span className="field-label">Prompt</span>
+          <textarea
+            className="textarea"
+            value={prompt}
+            onChange={(e) => setPrompt(e.target.value)}
+            placeholder="What should Jiiny run each cycle?"
+          />
+        </label>
+
+        <label className="field">
+          <span className="field-label">Interval (minutes)</span>
+          <input
+            className="input"
+            type="number"
+            min={1}
+            max={10080}
+            value={everyMinutes}
+            onChange={(e) => setEveryMinutes(Number(e.target.value))}
+          />
+        </label>
+
+        <div className="field">
+          <span className="field-label">Workspace folder</span>
+          <div className="folder-picker-row">
+            <input
+              className="input mono"
+              value={workspace}
+              onChange={(e) => setWorkspace(e.target.value)}
+              placeholder="Select workspace folder..."
+            />
+            <button type="button" className="btn" onClick={pickWorkspace}>
+              <FolderIcon />
+              Browse
+            </button>
+          </div>
+        </div>
+      </Modal>
+    </>
+  );
+}
