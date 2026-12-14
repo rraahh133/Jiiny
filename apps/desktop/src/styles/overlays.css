@@ -1,0 +1,215 @@
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.status-idle,
+.status-todo {
+  background: var(--chip-idle-bg);
+  color: var(--chip-idle-text);
+}
+
+.status-idle .status-dot,
+.status-todo .status-dot {
+  background: var(--chip-idle-dot);
+}
+
+.status-running,
+.status-doing {
+  background: var(--chip-running-bg);
+  color: var(--chip-running-text);
+}
+
+.status-running .status-dot,
+.status-doing .status-dot {
+  background: var(--chip-running-dot);
+  animation: kroom-pulse 1.4s ease-in-out infinite;
+}
+
+.status-done {
+  background: var(--chip-done-bg);
+  color: var(--chip-done-text);
+}
+
+.status-done .status-dot {
+  background: var(--chip-done-dot);
+}
+
+.status-failed,
+.status-cancelled {
+  background: var(--chip-failed-bg);
+  color: var(--chip-failed-text);
+}
+
+.status-failed .status-dot,
+.status-cancelled .status-dot {
+  background: var(--chip-failed-dot);
+}
+
+@keyframes kroom-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.35;
+    transform: scale(0.75);
+  }
+}
+
+.stat-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.stat-number {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--stat-color);
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-number.stat-coral {
+  color: var(--text-coral);
+}
+
+.stat-number.stat-success {
+  color: var(--chip-done-text);
+}
+
+.stat-label {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.empty-state {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: var(--sp-xxl) var(--sp-lg);
+  gap: var(--sp-sm);
+  flex: 1;
+  min-height: 280px;
+  border-radius: var(--radius-xl);
+  background: var(--sky-wash);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.empty-state::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(var(--grid-dot-accent) 1.2px, transparent 1.2px);
+  background-size: 16px 16px;
+  mask-image: radial-gradient(ellipse 68% 68% at 50% 50%, #000 10%, transparent 78%);
+  -webkit-mask-image: radial-gradient(ellipse 68% 68% at 50% 50%, #000 10%, transparent 78%);
+  pointer-events: none;
+}
+
+.empty-state > * {
+  position: relative;
+  z-index: 1;
+}
+
+.empty-state-title {
+  margin: var(--sp-xs) 0 0;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--text-ink);
+}
+
+.empty-state-desc {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-body);
+  max-width: 400px;
+}
+
+.empty-state-action {
+  margin-top: var(--sp-xs);
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: var(--modal-scrim);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 60;
+  padding: var(--sp-md);
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 480px;
+  border-radius: var(--radius-xxl);
+  box-shadow: var(--shadow-float);
+  overflow: hidden;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--sp-md) var(--sp-lg);
+  border-bottom: 1px solid var(--border);
+}
+
+.modal-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--text-ink);
+}
+
+.modal-body {
+  padding: var(--sp-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-md);
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--sp-xs);
+  padding: var(--sp-sm) var(--sp-lg) var(--sp-md);
+  border-top: 1px solid var(--border);
+}

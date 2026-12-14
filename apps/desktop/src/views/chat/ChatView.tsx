@@ -47,14 +47,14 @@ export function ChatView({
       <section className="chat-main" aria-label="Active session">
         {selectedSession ? (
           <>
-            <header className="chat-header">
-              <div className="chat-header-info">
-                <h1 className="chat-header-title">{selectedSession.title}</h1>
-                <div className="chat-header-ws">{selectedSession.workspace}</div>
+            <header className="top-bar glass">
+              <div className="top-bar-info">
+                <h1 className="top-bar-title">{selectedSession.title}</h1>
+                <div className="top-bar-meta">{selectedSession.workspace}</div>
               </div>
-              <div className="chat-header-actions">
+              <div className="top-bar-actions">
                 <StatusChip status={selectedSession.status} />
-                <button type="button" className="btn btn-sm" onClick={onOpenOrchestra}>
+                <button type="button" className="btn btn-secondary btn-sm" onClick={onOpenOrchestra}>
                   <OrchestraIcon size={14} />
                   Orchestra
                 </button>
@@ -62,23 +62,25 @@ export function ChatView({
               </div>
             </header>
 
-            <MessageList
-              messages={messages}
-              streamingText={streamingText}
-              liveTools={liveTools}
-              isRunning={selectedSession.status === "running"}
-            />
+            <div className="chat-pane">
+              <MessageList
+                messages={messages}
+                streamingText={streamingText}
+                liveTools={liveTools}
+                isRunning={selectedSession.status === "running"}
+              />
 
-            <Composer
-              status={selectedSession.status}
-              disabled={false}
-              onSend={(text) => onSendMessage(selectedSession.id, text)}
-              onCancel={() => onCancel(selectedSession.id)}
-            />
+              <Composer
+                status={selectedSession.status}
+                disabled={false}
+                onSend={(text) => onSendMessage(selectedSession.id, text)}
+                onCancel={() => onCancel(selectedSession.id)}
+              />
+            </div>
           </>
         ) : (
           <EmptyState
-            icon={<FolderIcon size={30} />}
+            icon={<FolderIcon size={22} />}
             title="No session selected"
             description="Pick a workspace folder to start an agent session with Jiiny Kroombox."
             action={

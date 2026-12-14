@@ -71,25 +71,29 @@ export function SchedulesView({ onError }: SchedulesViewProps) {
 
   return (
     <>
-      <header className="page-header">
-        <div>
-          <h1 className="page-title">Schedules</h1>
-          <p className="page-subtitle">Recurring prompts executed automatically on a timer</p>
+      <header className="top-bar glass">
+        <div className="top-bar-info">
+          <h1 className="top-bar-title">Schedules</h1>
+          <p className="top-bar-meta">
+            {schedules.length} recurring {schedules.length === 1 ? "job" : "jobs"} · automated timer prompts
+          </p>
         </div>
-        <button type="button" className="btn btn-primary" onClick={() => setModalOpen(true)}>
-          <PlusIcon />
-          New Schedule
-        </button>
+        <div className="top-bar-actions">
+          <button type="button" className="btn btn-primary" onClick={() => setModalOpen(true)}>
+            <PlusIcon />
+            New Schedule
+          </button>
+        </div>
       </header>
 
       <div className="page-body">
         {loading && schedules.length === 0 ? (
-          <div style={{ color: "var(--text-muted)", fontSize: 13 }}>Loading schedules...</div>
+          <div className="loading-note">Loading schedules...</div>
         ) : schedules.length === 0 ? (
           <EmptyState
-            icon={<ScheduleIcon size={30} />}
+            icon={<ScheduleIcon size={22} />}
             title="No recurring schedules"
-            description="Schedule a recurring agent prompt to check tests, monitor logs, or summarize changes."
+            description="Schedule a recurring prompt to run checks, monitor logs, or summarize changes."
             action={
               <button type="button" className="btn btn-primary" onClick={() => setModalOpen(true)}>
                 Create Schedule
@@ -97,42 +101,45 @@ export function SchedulesView({ onError }: SchedulesViewProps) {
             }
           />
         ) : (
-          <div className="list-stack">
-            {schedules.map((s) => (
-              <article key={s.id} className="card-row">
-                <div className="card-row-main">
-                  <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                    <strong style={{ fontSize: 14 }}>{s.name}</strong>
-                    <span className="scope-tag">Every {s.everyMinutes}m</span>
+          <div className="content-narrow">
+            <div>
+              <span className="eyebrow-pill">Scheduled Jobs</span>
+            </div>
+            <div className="list-stack">
+              {schedules.map((s) => (
+                <article key={s.id} className="card-row">
+                  <div className="card-row-main">
+                    <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                      <span className="card-row-title">{s.name}</span>
+                      <span className="scope-tag">Every {s.everyMinutes}m</span>
+                    </div>
+                    <div className="card-row-text">{s.prompt}</div>
+                    <div className="card-row-meta">
+                      <span>{s.workspace}</span>
+                      <span>·</span>
+                      <span>
+                        Next: {formatDateTime(s.nextRun)} ({formatRelativeFuture(s.nextRun)})
+                      </span>
+                      {s.lastRun ? (
+                        <>
+                          <span>·</span>
+                          <span>Last: {formatDateTime(s.lastRun)}</span>
+                        </>
+                      ) : null}
+                    </div>
                   </div>
-                  <div style={{ fontSize: 13, color: "var(--text-secondary)", whiteSpace: "pre-wrap" }}>
-                    {s.prompt}
-                  </div>
-                  <div className="card-row-meta">
-                    <span className="mono">{s.workspace}</span>
-                    <span>·</span>
-                    <span>
-                      Next run: {formatDateTime(s.nextRun)} ({formatRelativeFuture(s.nextRun)})
-                    </span>
-                    {s.lastRun ? (
-                      <>
-                        <span>·</span>
-                        <span>Last run: {formatDateTime(s.lastRun)}</span>
-                      </>
-                    ) : null}
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  className="btn btn-ghost btn-icon"
-                  title="Delete schedule"
-                  aria-label={`Delete ${s.name}`}
-                  onClick={() => remove(s.id)}
-                >
-                  <TrashIcon />
-                </button>
-              </article>
-            ))}
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-icon"
+                    title="Delete schedule"
+                    aria-label={`Delete ${s.name}`}
+                    onClick={() => remove(s.id)}
+                  >
+                    <TrashIcon />
+                  </button>
+                </article>
+              ))}
+            </div>
           </div>
         )}
       </div>
@@ -143,7 +150,7 @@ export function SchedulesView({ onError }: SchedulesViewProps) {
         onClose={() => setModalOpen(false)}
         footer={
           <>
-            <button type="button" className="btn" onClick={() => setModalOpen(false)}>
+            <button type="button" className="btn btn-secondary" onClick={() => setModalOpen(false)}>
               Cancel
             </button>
             <button
@@ -181,7 +188,7 @@ export function SchedulesView({ onError }: SchedulesViewProps) {
         <label className="field">
           <span className="field-label">Interval (minutes)</span>
           <input
-            className="input"
+            className="input mono"
             type="number"
             min={1}
             max={10080}
@@ -199,7 +206,7 @@ export function SchedulesView({ onError }: SchedulesViewProps) {
               onChange={(e) => setWorkspace(e.target.value)}
               placeholder="Select workspace folder..."
             />
-            <button type="button" className="btn" onClick={pickWorkspace}>
+            <button type="button" className="btn btn-secondary" onClick={pickWorkspace}>
               <FolderIcon />
               Browse
             </button>

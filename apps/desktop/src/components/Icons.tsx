@@ -6,22 +6,35 @@ const svgProps = (size: number, className?: string) => ({
   viewBox: "0 0 24 24",
   fill: "none",
   stroke: "currentColor",
-  strokeWidth: 1.8,
+  strokeWidth: 1.75,
   strokeLinecap: "round" as const,
   strokeLinejoin: "round" as const,
   className,
 });
 
-export function LogoMark({ size = 32 }: { size?: number }) {
+export function LogoMark({ size = 40 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 64 64" fill="none" aria-hidden="true">
-      <rect x="3" y="3" width="58" height="58" rx="14" fill="#141821" stroke="#4c8dff" strokeWidth="2.5" />
-      <path
-        d="M39 17v23c0 7-4.5 11.5-11.5 11.5-4.5 0-8-1.9-10-5l4.5-3.3c1.2 1.9 3 3 5.2 3 3.5 0 5.8-2.2 5.8-6.2V17h6z"
-        fill="#eef2f7"
-      />
-      <circle cx="23" cy="20" r="3" fill="#4c8dff" />
-    </svg>
+    <span className="icon-tile" style={{ width: size, height: size }} aria-hidden="true">
+      <svg width={Math.round(size * 0.56)} height={Math.round(size * 0.56)} viewBox="0 0 24 24" fill="none">
+        <path
+          d="M15.8 4.2v10.2c0 3.3-2.1 5.4-5.4 5.4-2.1 0-3.7-.9-4.7-2.4l2.2-1.5c.6.9 1.4 1.4 2.4 1.4 1.6 0 2.7-1 2.7-2.9V4.2h2.8Z"
+          fill="#ffffff"
+        />
+      </svg>
+    </span>
+  );
+}
+
+export function JiinyAvatar({ size = 28 }: { size?: number }) {
+  return (
+    <span className="icon-tile icon-tile-sm" style={{ width: size, height: size }} aria-hidden="true">
+      <svg width={Math.round(size * 0.58)} height={Math.round(size * 0.58)} viewBox="0 0 24 24" fill="none">
+        <path
+          d="M15.8 4.2v10.2c0 3.3-2.1 5.4-5.4 5.4-2.1 0-3.7-.9-4.7-2.4l2.2-1.5c.6.9 1.4 1.4 2.4 1.4 1.6 0 2.7-1 2.7-2.9V4.2h2.8Z"
+          fill="#ffffff"
+        />
+      </svg>
+    </span>
   );
 }
 
@@ -40,11 +53,18 @@ export const OrchestraIcon = ({ size = 18, className }: IconProps) => (
   </svg>
 );
 
+export const AgentWorkerIcon = ({ size = 18, className }: IconProps) => (
+  <svg {...svgProps(size, className)}>
+    <rect x="4" y="4" width="16" height="16" rx="3" />
+    <path d="M9 9h6M9 13h4" />
+  </svg>
+);
+
 export const BoardIcon = ({ size = 18, className }: IconProps) => (
   <svg {...svgProps(size, className)}>
-    <rect x="3" y="4" width="5" height="16" rx="1" />
-    <rect x="10" y="4" width="5" height="10" rx="1" />
-    <rect x="17" y="4" width="4" height="13" rx="1" />
+    <rect x="3" y="4" width="5" height="16" rx="1.2" />
+    <rect x="10" y="4" width="5" height="10" rx="1.2" />
+    <rect x="17" y="4" width="4" height="13" rx="1.2" />
   </svg>
 );
 
@@ -65,9 +85,9 @@ export const ScheduleIcon = ({ size = 18, className }: IconProps) => (
 
 export const SettingsIcon = ({ size = 18, className }: IconProps) => (
   <svg {...svgProps(size, className)}>
-    <path d="M4 7h16M4 17h16" />
-    <circle cx="9" cy="7" r="2.5" fill="var(--bg-rail)" />
-    <circle cx="15" cy="17" r="2.5" fill="var(--bg-rail)" />
+    <path d="M4 7h2.5M11.5 7H20M4 17h8.5M17.5 17H20" />
+    <circle cx="9" cy="7" r="2.5" />
+    <circle cx="15" cy="17" r="2.5" />
   </svg>
 );
 
@@ -83,7 +103,7 @@ export const TrashIcon = ({ size = 14, className }: IconProps) => (
   </svg>
 );
 
-export const FolderIcon = ({ size = 15, className }: IconProps) => (
+export const FolderIcon = ({ size = 16, className }: IconProps) => (
   <svg {...svgProps(size, className)}>
     <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z" />
   </svg>
@@ -91,17 +111,17 @@ export const FolderIcon = ({ size = 15, className }: IconProps) => (
 
 export const SendIcon = ({ size = 15, className }: IconProps) => (
   <svg {...svgProps(size, className)}>
-    <path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7Z" />
+    <path d="M12 19V5M5 12l7-7 7 7" />
   </svg>
 );
 
-export const StopIcon = ({ size = 14, className }: IconProps) => (
+export const StopIcon = ({ size = 13, className }: IconProps) => (
   <svg {...svgProps(size, className)}>
-    <rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none" />
+    <rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor" stroke="none" />
   </svg>
 );
 
-export const PlayIcon = ({ size = 14, className }: IconProps) => (
+export const PlayIcon = ({ size = 13, className }: IconProps) => (
   <svg {...svgProps(size, className)}>
     <polygon points="6,4 20,12 6,20" fill="currentColor" stroke="none" />
   </svg>
@@ -113,14 +133,14 @@ export const ActivityIcon = ({ size = 15, className }: IconProps) => (
   </svg>
 );
 
-export const SunIcon = ({ size = 16, className }: IconProps) => (
+export const SunIcon = ({ size = 17, className }: IconProps) => (
   <svg {...svgProps(size, className)}>
     <circle cx="12" cy="12" r="4" />
     <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
   </svg>
 );
 
-export const MoonIcon = ({ size = 16, className }: IconProps) => (
+export const MoonIcon = ({ size = 17, className }: IconProps) => (
   <svg {...svgProps(size, className)}>
     <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
   </svg>
@@ -129,13 +149,13 @@ export const MoonIcon = ({ size = 16, className }: IconProps) => (
 export const ChevronIcon = ({ size = 14, open }: { size?: number; open: boolean }) => (
   <svg
     {...svgProps(size)}
-    style={{ transform: open ? "rotate(90deg)" : "rotate(0deg)", transition: "transform 0.12s ease" }}
+    style={{ transform: open ? "rotate(90deg)" : "rotate(0deg)", transition: "transform 180ms ease" }}
   >
     <polyline points="9 6 15 12 9 18" />
   </svg>
 );
 
-export const AlertIcon = ({ size = 14, className }: IconProps) => (
+export const AlertIcon = ({ size = 13, className }: IconProps) => (
   <svg {...svgProps(size, className)}>
     <path d="M10.3 3.9 1.8 18.5A2 2 0 0 0 3.5 21.5h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" />
     <path d="M12 9v4M12 17h.01" />

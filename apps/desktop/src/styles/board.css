@@ -1,0 +1,132 @@
+.board-columns {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(220px, 1fr));
+  gap: var(--sp-md);
+  flex: 1;
+  min-height: 0;
+  align-items: stretch;
+}
+
+.board-col {
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.board-col-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px var(--sp-md);
+  border-bottom: 1px solid var(--border);
+}
+
+.board-col-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.board-col-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.board-col-dot.todo {
+  background: var(--chip-idle-dot);
+}
+
+.board-col-dot.doing {
+  background: var(--chip-running-dot);
+  animation: kroom-pulse 1.4s ease-in-out infinite;
+}
+
+.board-col-dot.done {
+  background: var(--chip-done-dot);
+}
+
+.board-col-dot.failed {
+  background: var(--chip-failed-dot);
+}
+
+.board-col-count {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-link);
+  background: var(--surface-active);
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+}
+
+.board-col-body {
+  padding: var(--sp-sm);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-sm);
+  overflow-y: auto;
+  flex: 1;
+}
+
+.board-col-empty {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  padding: var(--sp-sm) 6px;
+}
+
+.task-card {
+  background: var(--surface-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--sp-md);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: border-color var(--ease), transform var(--ease);
+}
+
+.task-card:hover {
+  border-color: var(--border-strong);
+  transform: translateY(-1px);
+}
+
+.task-card-title {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--text-ink);
+}
+
+.task-card-desc {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-body);
+  white-space: pre-wrap;
+}
+
+.task-card-meta {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.task-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.task-status-select {
+  width: auto;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+}

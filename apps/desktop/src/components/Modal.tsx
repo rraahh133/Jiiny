@@ -31,7 +31,7 @@ export function Modal({ title, open, onClose, footer, children }: ModalProps) {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="modal-card">
+      <div className="modal-card glass">
         <div className="modal-header">
           <h2 className="modal-title">{title}</h2>
           <button type="button" className="btn btn-ghost btn-icon" onClick={onClose} aria-label="Close">

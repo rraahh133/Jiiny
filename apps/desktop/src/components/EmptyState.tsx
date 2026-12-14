@@ -10,10 +10,10 @@ interface EmptyStateProps {
 export function EmptyState({ icon, title, description, action }: EmptyStateProps) {
   return (
     <div className="empty-state">
-      {icon ? <div>{icon}</div> : null}
-      <div className="empty-state-title">{title}</div>
-      <div className="empty-state-desc">{description}</div>
-      {action ? <div style={{ marginTop: 8 }}>{action}</div> : null}
+      {icon ? <div className="icon-tile icon-tile-lg">{icon}</div> : null}
+      <h2 className="empty-state-title">{title}</h2>
+      <p className="empty-state-desc">{description}</p>
+      {action ? <div className="empty-state-action">{action}</div> : null}
     </div>
   );
 }

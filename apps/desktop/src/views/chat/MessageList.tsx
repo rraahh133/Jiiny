@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from "react";
 import { EmptyState } from "../../components/EmptyState";
-import { ChatIcon } from "../../components/Icons";
+import { ChatIcon, JiinyAvatar } from "../../components/Icons";
 import type { LiveToolCall, Message } from "../../types";
 import { formatTime } from "../../utils/format";
 import { MarkdownText } from "../../utils/markdown";
@@ -11,6 +11,7 @@ interface MessageListProps {
   streamingText: string;
   liveTools: LiveToolCall[];
   isRunning: boolean;
+  compact?: boolean;
   emptyTitle?: string;
   emptyDescription?: string;
 }
@@ -20,6 +21,7 @@ export function MessageList({
   streamingText,
   liveTools,
   isRunning,
+  compact = false,
   emptyTitle = "Start a conversation",
   emptyDescription = "Ask Jiiny to inspect files, run shell commands, or delegate tasks to subagents.",
 }: MessageListProps) {
@@ -52,46 +54,64 @@ export function MessageList({
   const visibleMessages = messages.filter((m) => m.role !== "tool" && m.role !== "system");
 
   if (visibleMessages.length === 0 && !streamingText && unpersistedLiveTools.length === 0 && !isRunning) {
-    return <EmptyState icon={<ChatIcon size={28} />} title={emptyTitle} description={emptyDescription} />;
+    return (
+      <div className={`transcript${compact ? " transcript-compact" : ""}`}>
+        <EmptyState icon={<ChatIcon size={22} />} title={emptyTitle} description={emptyDescription} />
+      </div>
+    );
   }
 
   return (
-    <div className="transcript">
-      {visibleMessages.map((msg) => (
-        <div key={msg.id} className="msg-row">
-          {msg.content.trim() ? (
-            <div className={`msg-card${msg.role === "user" ? " msg-user" : ""}`}>
-              <div className="msg-header">
-                <span className={`msg-role${msg.role === "user" ? " msg-role-user" : ""}`}>
-                  {msg.role === "user" ? "You" : "Jiiny"}
-                </span>
-                <span>{formatTime(msg.createdAt)}</span>
-              </div>
-              {msg.role === "user" ? (
-                <div className="md-body" style={{ whiteSpace: "pre-wrap" }}>
-                  {msg.content}
-                </div>
-              ) : (
-                <MarkdownText content={msg.content} />
-              )}
+    <div className={`transcript${compact ? " transcript-compact" : ""}`}>
+      {visibleMessages.map((msg) => {
+        if (msg.role === "user") {
+          return (
+            <div key={msg.id} className="msg-row msg-row-user">
+              {msg.content.trim() ? (
+                <>
+                  <div className="msg-bubble-user">
+                    <div className="md-body" style={{ whiteSpace: "pre-wrap" }}>
+                      {msg.content}
+                    </div>
+                  </div>
+                  <span className="msg-user-time">{formatTime(msg.createdAt)}</span>
+                </>
+              ) : null}
             </div>
-          ) : null}
+          );
+        }
 
-          {msg.toolCalls?.map((tc) => {
-            const result = toolResultsById.get(tc.id);
-            const isErr = result?.content.toLowerCase().startsWith("error:") ?? false;
-            return (
-              <ToolCallCard
-                key={tc.id}
-                name={tc.name}
-                argumentsJson={tc.arguments}
-                output={result?.content}
-                status={result ? (isErr ? "error" : "ok") : "running"}
-              />
-            );
-          })}
-        </div>
-      ))}
+        return (
+          <div key={msg.id} className="msg-row">
+            {msg.content.trim() ? (
+              <div className="msg-agent">
+                <div className="msg-agent-head">
+                  <JiinyAvatar size={28} />
+                  <span className="eyebrow">Jiiny</span>
+                  <span className="msg-agent-meta">{formatTime(msg.createdAt)}</span>
+                </div>
+                <div className="msg-agent-body">
+                  <MarkdownText content={msg.content} />
+                </div>
+              </div>
+            ) : null}
+
+            {msg.toolCalls?.map((tc) => {
+              const result = toolResultsById.get(tc.id);
+              const isErr = result?.content.toLowerCase().startsWith("error:") ?? false;
+              return (
+                <ToolCallCard
+                  key={tc.id}
+                  name={tc.name}
+                  argumentsJson={tc.arguments}
+                  output={result?.content}
+                  status={result ? (isErr ? "error" : "ok") : "running"}
+                />
+              );
+            })}
+          </div>
+        );
+      })}
 
       {unpersistedLiveTools.length > 0 ? (
         <div className="msg-row">
@@ -109,19 +129,22 @@ export function MessageList({
 
       {streamingText || isRunning ? (
         <div className="msg-row">
-          <div className="msg-card">
-            <div className="msg-header">
-              <span className="msg-role">Jiiny</span>
-              <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-                <span className="spinner" />
-                streaming
-              </span>
+          <div className="msg-agent">
+            <div className="msg-agent-head">
+              <JiinyAvatar size={28} />
+              <span className="eyebrow">Jiiny</span>
+              <span className="msg-live-dot" aria-hidden="true" />
+              <span className="msg-agent-meta">streaming</span>
             </div>
-            {streamingText ? (
-              <MarkdownText content={streamingText} />
-            ) : (
-              <div style={{ color: "var(--text-muted)", fontSize: 13 }}>Thinking...</div>
-            )}
+            <div className="msg-agent-body">
+              {streamingText ? (
+                <MarkdownText content={streamingText} />
+              ) : (
+                <div className="md-body" style={{ color: "var(--text-muted)" }}>
+                  Thinking...
+                </div>
+              )}
+            </div>
           </div>
         </div>
       ) : null}

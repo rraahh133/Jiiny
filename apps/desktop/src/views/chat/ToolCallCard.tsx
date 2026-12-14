@@ -11,6 +11,7 @@ interface ToolCallCardProps {
 
 export function ToolCallCard({ name, argumentsJson, output, status }: ToolCallCardProps) {
   const [open, setOpen] = useState(false);
+  const chipClass = status === "ok" ? "done" : status === "error" ? "failed" : "running";
 
   return (
     <div className="tool-card">
@@ -24,8 +25,8 @@ export function ToolCallCard({ name, argumentsJson, output, status }: ToolCallCa
           <ChevronIcon open={open} />
           <span className="tool-name">{name}</span>
         </span>
-        <span className={`status-chip status-${status === "ok" ? "done" : status === "error" ? "failed" : "running"}`}>
-          {status === "running" ? <span className="spinner" /> : <span className="status-dot" />}
+        <span className={`status-chip status-${chipClass}`}>
+          <span className="status-dot" />
           {status === "running" ? "running" : status}
         </span>
       </button>
@@ -33,12 +34,12 @@ export function ToolCallCard({ name, argumentsJson, output, status }: ToolCallCa
       {open ? (
         <div className="tool-card-body">
           <div>
-            <div className="tool-section-label">Arguments</div>
+            <div className="eyebrow">Arguments</div>
             <pre className="tool-pre">{prettyJson(argumentsJson)}</pre>
           </div>
           {output !== undefined ? (
             <div>
-              <div className="tool-section-label">Result</div>
+              <div className="eyebrow">Result</div>
               <pre className="tool-pre">{output || "(empty output)"}</pre>
             </div>
           ) : null}

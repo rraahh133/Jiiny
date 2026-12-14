@@ -3,7 +3,6 @@ import { api } from "../../api";
 import { EmptyState } from "../../components/EmptyState";
 import { BoardIcon, ChatIcon, PlayIcon, PlusIcon } from "../../components/Icons";
 import { Modal } from "../../components/Modal";
-import { StatusChip } from "../../components/StatusChip";
 import type { SessionInfo, Task, TaskStatus } from "../../types";
 import { formatDateTime } from "../../utils/format";
 
@@ -74,23 +73,27 @@ export function BoardView({
 
   return (
     <>
-      <header className="page-header">
-        <div>
-          <h1 className="page-title">Board</h1>
-          <p className="page-subtitle">Track tasks and launch autonomous agent runs</p>
+      <header className="top-bar glass">
+        <div className="top-bar-info">
+          <h1 className="top-bar-title">Board</h1>
+          <p className="top-bar-meta">
+            {tasks.length} {tasks.length === 1 ? "task" : "tasks"} · autonomous agent queue
+          </p>
         </div>
-        <button type="button" className="btn btn-primary" onClick={() => setModalOpen(true)}>
-          <PlusIcon />
-          New Task
-        </button>
+        <div className="top-bar-actions">
+          <button type="button" className="btn btn-primary" onClick={() => setModalOpen(true)}>
+            <PlusIcon />
+            New Task
+          </button>
+        </div>
       </header>
 
       <div className="page-body">
         {tasks.length === 0 ? (
           <EmptyState
-            icon={<BoardIcon size={30} />}
+            icon={<BoardIcon size={22} />}
             title="No tasks yet"
-            description="Create a task card and run it with Jiiny against any local workspace folder."
+            description="Create a task card and launch it with Jiiny against any local workspace."
             action={
               <button type="button" className="btn btn-primary" onClick={() => setModalOpen(true)}>
                 Create Task
@@ -102,16 +105,17 @@ export function BoardView({
             {COLUMNS.map((col) => {
               const items = tasks.filter((t) => t.status === col.status);
               return (
-                <section key={col.status} className="board-col" aria-label={col.label}>
+                <section key={col.status} className="board-col glass" aria-label={col.label}>
                   <div className="board-col-head">
-                    <StatusChip status={col.status} />
+                    <span className="board-col-title">
+                      <span className={`board-col-dot ${col.status}`} aria-hidden="true" />
+                      <span className="eyebrow">{col.label}</span>
+                    </span>
                     <span className="board-col-count">{items.length}</span>
                   </div>
                   <div className="board-col-body">
                     {items.length === 0 ? (
-                      <div style={{ fontSize: 12, color: "var(--text-muted)", padding: "8px 4px" }}>
-                        No items
-                      </div>
+                      <div className="board-col-empty">No items</div>
                     ) : (
                       items.map((task) => (
                         <article key={task.id} className="task-card">
@@ -119,9 +123,7 @@ export function BoardView({
                           {task.description ? (
                             <div className="task-card-desc">{task.description}</div>
                           ) : null}
-                          <div style={{ fontSize: 11, color: "var(--text-muted)" }}>
-                            Updated {formatDateTime(task.updatedAt)}
-                          </div>
+                          <div className="task-card-meta">Updated {formatDateTime(task.updatedAt)}</div>
 
                           <div className="task-card-actions">
                             {task.status !== "doing" ? (
@@ -131,15 +133,15 @@ export function BoardView({
                                 disabled={busyId === task.id}
                                 onClick={() => runWithAgent(task)}
                               >
-                                <PlayIcon size={12} />
-                                {busyId === task.id ? "Starting..." : "Run with agent"}
+                                <PlayIcon size={11} />
+                                {busyId === task.id ? "Starting..." : "Run"}
                               </button>
                             ) : null}
 
                             {task.sessionId ? (
                               <button
                                 type="button"
-                                className="btn btn-sm"
+                                className="btn btn-secondary btn-sm"
                                 onClick={() => onOpenSession(task.sessionId!)}
                               >
                                 <ChatIcon size={13} />
@@ -148,8 +150,7 @@ export function BoardView({
                             ) : null}
 
                             <select
-                              className="select"
-                              style={{ width: "auto", padding: "3px 6px", fontSize: 11.5 }}
+                              className="select task-status-select"
                               value={task.status}
                               aria-label={`Change status of ${task.title}`}
                               onChange={(e) => moveStatus(task, e.target.value as TaskStatus)}
@@ -178,7 +179,7 @@ export function BoardView({
         onClose={() => setModalOpen(false)}
         footer={
           <>
-            <button type="button" className="btn" onClick={() => setModalOpen(false)}>
+            <button type="button" className="btn btn-secondary" onClick={() => setModalOpen(false)}>
               Cancel
             </button>
             <button

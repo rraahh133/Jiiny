@@ -54,18 +54,24 @@ export function SettingsView({ theme, onThemeChange, onError }: SettingsViewProp
 
   return (
     <>
-      <header className="page-header">
-        <div>
-          <h1 className="page-title">Settings</h1>
-          <p className="page-subtitle">OpenAI-compatible endpoint, orchestration limits, and appearance</p>
+      <header className="top-bar glass">
+        <div className="top-bar-info">
+          <h1 className="top-bar-title">Settings</h1>
+          <p className="top-bar-meta">endpoint · orchestration limits · appearance</p>
         </div>
       </header>
 
       <div className="page-body">
         {loading ? (
-          <div style={{ color: "var(--text-muted)", fontSize: 13 }}>Loading settings...</div>
+          <div className="loading-note">Loading settings...</div>
         ) : (
-          <form className="settings-card" onSubmit={handleSave}>
+          <form className="card card-floating settings-card" onSubmit={handleSave}>
+            <div className="settings-section-head">
+              <div>
+                <span className="eyebrow-pill">Configuration</span>
+              </div>
+            </div>
+
             <label className="field">
               <span className="field-label">Base URL</span>
               <input
@@ -103,14 +109,16 @@ export function SettingsView({ theme, onThemeChange, onError }: SettingsViewProp
                 autoComplete="off"
               />
               <span className="field-hint">
-                Stored key is returned masked ({form.apiKey?.startsWith("••••") ? form.apiKey : "not set"}). Leaving a masked value preserves the existing key.
+                Stored key is returned masked (
+                {form.apiKey?.startsWith("••••") ? form.apiKey : "not set"}). Leaving a masked value
+                preserves the existing key.
               </span>
             </label>
 
             <label className="field">
               <span className="field-label">Max concurrent subagents</span>
               <input
-                className="input"
+                className="input mono"
                 type="number"
                 min={1}
                 max={32}
@@ -126,12 +134,15 @@ export function SettingsView({ theme, onThemeChange, onError }: SettingsViewProp
             <div className="settings-row-inline">
               <div>
                 <div className="field-label">Nested subagents</div>
-                <div className="field-hint">Allow delegated subagents to spawn their own child sessions.</div>
+                <div className="field-hint">
+                  Allow delegated subagents to spawn their own child sessions.
+                </div>
               </div>
               <button
                 type="button"
                 role="switch"
                 aria-checked={form.nestedSubagents}
+                aria-label="Toggle nested subagents"
                 className={`switch${form.nestedSubagents ? " on" : ""}`}
                 onClick={() => setForm({ ...form, nestedSubagents: !form.nestedSubagents })}
               >
@@ -142,22 +153,22 @@ export function SettingsView({ theme, onThemeChange, onError }: SettingsViewProp
             <div className="settings-row-inline">
               <div>
                 <div className="field-label">Theme</div>
-                <div className="field-hint">Choose dark or light interface colors.</div>
+                <div className="field-hint">Switch between light Kroombox and dark zinc palette.</div>
               </div>
-              <div style={{ display: "flex", gap: 6 }}>
+              <div style={{ display: "flex", gap: 8 }}>
                 <button
                   type="button"
-                  className={`btn btn-sm${theme === "dark" ? " btn-primary" : ""}`}
-                  onClick={() => onThemeChange("dark")}
-                >
-                  Dark
-                </button>
-                <button
-                  type="button"
-                  className={`btn btn-sm${theme === "light" ? " btn-primary" : ""}`}
+                  className={`btn btn-sm${theme === "light" ? " btn-primary" : " btn-secondary"}`}
                   onClick={() => onThemeChange("light")}
                 >
                   Light
+                </button>
+                <button
+                  type="button"
+                  className={`btn btn-sm${theme === "dark" ? " btn-primary" : " btn-secondary"}`}
+                  onClick={() => onThemeChange("dark")}
+                >
+                  Dark
                 </button>
               </div>
             </div>
@@ -166,9 +177,7 @@ export function SettingsView({ theme, onThemeChange, onError }: SettingsViewProp
               <button type="submit" className="btn btn-primary" disabled={saving}>
                 {saving ? "Saving..." : "Save Settings"}
               </button>
-              {savedNotice ? (
-                <span style={{ fontSize: 12.5, color: "var(--ok)" }}>Settings saved</span>
-              ) : null}
+              {savedNotice ? <span className="inline-notice">Settings saved</span> : null}
             </div>
           </form>
         )}

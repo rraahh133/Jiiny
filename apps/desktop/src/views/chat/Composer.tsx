@@ -22,8 +22,8 @@ export function Composer({ status, disabled, onSend, onCancel }: ComposerProps) 
   };
 
   return (
-    <div className="composer-wrap">
-      <div className="composer-box">
+    <div className="composer-float">
+      <div className="composer-box glass">
         <textarea
           className="composer-input"
           placeholder="Message Jiiny... (Enter to send, Shift+Enter for newline)"
@@ -39,25 +39,31 @@ export function Composer({ status, disabled, onSend, onCancel }: ComposerProps) 
           rows={2}
         />
         <div className="composer-footer">
-          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <div className="composer-meta">
             <StatusChip status={status} />
             <span className="composer-hint">Enter send · Shift+Enter newline</span>
           </div>
 
           {running ? (
-            <button type="button" className="btn btn-danger btn-sm" onClick={onCancel}>
-              <StopIcon />
-              Stop
+            <button
+              type="button"
+              className="btn btn-danger composer-send"
+              onClick={onCancel}
+              aria-label="Stop generation"
+              title="Stop generation"
+            >
+              <StopIcon size={13} />
             </button>
           ) : (
             <button
               type="button"
-              className="btn btn-primary btn-sm"
+              className="btn btn-primary composer-send"
               disabled={disabled || !text.trim()}
               onClick={submit}
+              aria-label="Send message"
+              title="Send message"
             >
-              <SendIcon size={13} />
-              Send
+              <SendIcon size={16} />
             </button>
           )}
         </div>

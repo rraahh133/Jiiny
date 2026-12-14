@@ -14,16 +14,18 @@ export function ClaimsStrip({ claims, conflicts, sessionLabels }: ClaimsStripPro
   return (
     <div className="claims-strip" aria-label="Path claims and conflicts">
       <div className="claims-group">
-        <span className="claims-label">Active Claims</span>
+        <span className="eyebrow">Active Claims</span>
         {claimEntries.length === 0 ? (
-          <span style={{ fontSize: 12, color: "var(--text-muted)" }}>None</span>
+          <span className="mono" style={{ fontSize: 12, color: "var(--text-muted)" }}>
+            none
+          </span>
         ) : (
           claimEntries.flatMap(([sid, paths]) =>
             paths.map((p) => (
               <span key={`${sid}:${p}`} className="claim-pill">
-                <LockIcon />
+                <LockIcon size={12} />
                 <span>{p}</span>
-                <span style={{ color: "var(--text-muted)" }}>({labelFor(sid)})</span>
+                <span className="claim-owner">({labelFor(sid)})</span>
               </span>
             ))
           )
@@ -32,9 +34,7 @@ export function ClaimsStrip({ claims, conflicts, sessionLabels }: ClaimsStripPro
 
       {conflicts.length > 0 ? (
         <div className="claims-group">
-          <span className="claims-label" style={{ color: "var(--err)" }}>
-            Conflicts
-          </span>
+          <span className="eyebrow-pill">Conflicts</span>
           {conflicts.slice(-5).map((c) => (
             <span key={c.id} className="claim-pill conflict">
               <AlertIcon size={12} />

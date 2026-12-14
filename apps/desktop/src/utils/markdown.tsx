@@ -105,7 +105,7 @@ export function MarkdownText({ content }: { content: string }) {
     const code = match[2].replace(/\n$/, "");
     segments.push(
       <div key={key++} className="md-code-block">
-        {lang ? <div className="md-code-lang">{lang}</div> : null}
+        <div className="md-code-lang">{lang || "code"}</div>
         <pre>
           <code>{code}</code>
         </pre>

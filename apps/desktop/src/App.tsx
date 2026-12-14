@@ -13,7 +13,7 @@ import { SettingsView } from "./views/settings/SettingsView";
 
 function loadInitialTheme(): ThemeMode {
   const saved = window.localStorage.getItem("jiiny.theme");
-  return saved === "light" ? "light" : "dark";
+  return saved === "dark" ? "dark" : "light";
 }
 
 export function App() {
@@ -100,7 +100,7 @@ export function App() {
 
       <main className="main-area">
         {errorBanner ? (
-          <div className="toast-banner" role="alert">
+          <div className="toast-banner glass" role="alert">
             <span>{errorBanner}</span>
             <button
               type="button"

@@ -59,91 +59,105 @@ export function MemoryView({ onError }: MemoryViewProps) {
 
   return (
     <>
-      <header className="page-header">
-        <div>
-          <h1 className="page-title">Memory</h1>
-          <p className="page-subtitle">Persistent facts indexed for the agent across sessions</p>
+      <header className="top-bar glass">
+        <div className="top-bar-info">
+          <h1 className="top-bar-title">Memory</h1>
+          <p className="top-bar-meta">
+            {items.length} indexed {items.length === 1 ? "fact" : "facts"} · shared across sessions
+          </p>
         </div>
       </header>
 
       <div className="page-body">
-        <form onSubmit={handleAdd} className="card-row" style={{ maxWidth: 840, marginBottom: 20 }}>
-          <div className="card-row-main">
-            <input
-              className="input"
-              value={newText}
-              onChange={(e) => setNewText(e.target.value)}
-              placeholder="Add a durable memory note..."
-              aria-label="New memory text"
-            />
-            <div style={{ display: "flex", gap: 8 }}>
+        <div className="content-narrow">
+          <form onSubmit={handleAdd} className="card card-floating">
+            <div className="card-row-main">
+              <div>
+                <span className="eyebrow-pill">New Memory</span>
+              </div>
               <input
                 className="input"
-                style={{ maxWidth: 220 }}
-                value={newScope}
-                onChange={(e) => setNewScope(e.target.value)}
-                placeholder="Scope (optional, e.g. repo)"
-                aria-label="Memory scope"
+                value={newText}
+                onChange={(e) => setNewText(e.target.value)}
+                placeholder="Add a durable memory note..."
+                aria-label="New memory text"
               />
-              <button type="submit" className="btn btn-primary" disabled={!newText.trim()}>
-                <PlusIcon />
-                Add Memory
-              </button>
-            </div>
-          </div>
-        </form>
-
-        <div className="search-row">
-          <input
-            className="input"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search memories by keyword or scope..."
-            aria-label="Search memories"
-          />
-          {query ? (
-            <button type="button" className="btn" onClick={() => setQuery("")}>
-              Clear
-            </button>
-          ) : null}
-        </div>
-
-        {loading && items.length === 0 ? (
-          <div style={{ color: "var(--text-muted)", fontSize: 13 }}>Searching...</div>
-        ) : items.length === 0 ? (
-          <EmptyState
-            icon={<MemoryIcon size={30} />}
-            title={query ? "No matching memories" : "Memory store is empty"}
-            description={
-              query
-                ? "Try a different keyword or clear the search filter."
-                : "Add facts or let the agent store findings using memory_add."
-            }
-          />
-        ) : (
-          <div className="list-stack">
-            {items.map((item) => (
-              <article key={item.id} className="card-row">
-                <div className="card-row-main">
-                  <div style={{ fontSize: 13.5, whiteSpace: "pre-wrap" }}>{item.text}</div>
-                  <div className="card-row-meta">
-                    {item.scope ? <span className="scope-tag">{item.scope}</span> : null}
-                    <span>{formatDateTime(item.createdAt)}</span>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  className="btn btn-ghost btn-icon"
-                  title="Delete memory"
-                  aria-label="Delete memory"
-                  onClick={() => handleDelete(item.id)}
-                >
-                  <TrashIcon />
+              <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                <input
+                  className="input mono"
+                  style={{ maxWidth: 280 }}
+                  value={newScope}
+                  onChange={(e) => setNewScope(e.target.value)}
+                  placeholder="Scope (optional, e.g. repo)"
+                  aria-label="Memory scope"
+                />
+                <button type="submit" className="btn btn-primary" disabled={!newText.trim()}>
+                  <PlusIcon />
+                  Add Memory
                 </button>
-              </article>
-            ))}
+              </div>
+            </div>
+          </form>
+
+          <div className="search-row">
+            <input
+              className="input"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search memories by keyword or scope..."
+              aria-label="Search memories"
+            />
+            {query ? (
+              <button type="button" className="btn btn-secondary" onClick={() => setQuery("")}>
+                Clear
+              </button>
+            ) : null}
           </div>
-        )}
+
+          {loading && items.length === 0 ? (
+            <div className="loading-note">Searching memory index...</div>
+          ) : items.length === 0 ? (
+            <EmptyState
+              icon={<MemoryIcon size={22} />}
+              title={query ? "No matching memories" : "Memory store is empty"}
+              description={
+                query
+                  ? "Try a different keyword or clear the search filter."
+                  : "Add durable facts here or let Jiiny store findings automatically."
+              }
+              action={
+                query ? (
+                  <button type="button" className="btn btn-primary" onClick={() => setQuery("")}>
+                    Clear Search
+                  </button>
+                ) : undefined
+              }
+            />
+          ) : (
+            <div className="list-stack">
+              {items.map((item) => (
+                <article key={item.id} className="card-row">
+                  <div className="card-row-main">
+                    <div className="card-row-text">{item.text}</div>
+                    <div className="card-row-meta">
+                      {item.scope ? <span className="scope-tag">{item.scope}</span> : null}
+                      <span>{formatDateTime(item.createdAt)}</span>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-icon"
+                    title="Delete memory"
+                    aria-label="Delete memory"
+                    onClick={() => handleDelete(item.id)}
+                  >
+                    <TrashIcon />
+                  </button>
+                </article>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
     </>
   );

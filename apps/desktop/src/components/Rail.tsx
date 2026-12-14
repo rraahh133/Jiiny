@@ -32,9 +32,9 @@ const ITEMS: Array<{ id: NavTab; label: string; icon: React.ReactNode }> = [
 
 export function Rail({ active, onSelect, theme, onToggleTheme, hasRunning, mockMode }: RailProps) {
   return (
-    <aside className="rail" aria-label="Primary navigation">
+    <aside className="rail glass" aria-label="Primary navigation">
       <div className="rail-brand" title="Jiiny Kroombox">
-        <LogoMark size={34} />
+        <LogoMark size={40} />
         <span className="rail-brand-label">Jiiny</span>
       </div>
 

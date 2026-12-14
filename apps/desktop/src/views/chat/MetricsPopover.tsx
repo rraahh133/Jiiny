@@ -40,26 +40,27 @@ export function MetricsPopover({ sessionId }: { sessionId: string }) {
   }, [open]);
 
   return (
-    <div ref={wrapRef} style={{ position: "relative" }}>
+    <div ref={wrapRef} className="metrics-wrap">
       <button
         type="button"
-        className="btn btn-sm"
+        className="btn btn-secondary btn-sm"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
       >
         <ActivityIcon size={14} />
-        Run metrics
+        Metrics
       </button>
 
       {open ? (
-        <div className="metrics-popover" role="dialog" aria-label="Run metrics">
-          <div className="metrics-title">
-            <span>Run metrics</span>
+        <div className="metrics-popover glass" role="dialog" aria-label="Run metrics">
+          <div className="metrics-head">
+            <span className="eyebrow-pill">Run Metrics</span>
             <button
               type="button"
               className="btn btn-ghost btn-icon"
               onClick={load}
               title="Refresh metrics"
+              aria-label="Refresh metrics"
               disabled={loading}
             >
               <RefreshIcon size={13} />
@@ -67,45 +68,42 @@ export function MetricsPopover({ sessionId }: { sessionId: string }) {
           </div>
 
           {err ? (
-            <div style={{ color: "var(--err)", fontSize: 12 }}>{err}</div>
+            <div style={{ color: "var(--text-coral-strong)", fontSize: 12.5 }}>{err}</div>
           ) : loading && !metrics ? (
-            <div style={{ color: "var(--text-muted)", fontSize: 12 }}>Loading...</div>
+            <div className="loading-note">Loading metrics...</div>
           ) : metrics ? (
             <div className="metrics-grid">
-              <div className="metric-cell">
-                <div className="metric-label">Wall time</div>
-                <div className="metric-value">{formatDuration(metrics.wallMs)}</div>
+              <div className="metric-cell stat-block">
+                <div className="stat-number">{formatDuration(metrics.wallMs)}</div>
+                <div className="stat-label">Wall Time</div>
               </div>
-              <div className="metric-cell">
-                <div className="metric-label">Status</div>
-                <div className="metric-value" style={{ color: metrics.ok ? "var(--ok)" : "var(--err)" }}>
-                  {metrics.ok ? "OK" : "Error"}
+              <div className="metric-cell stat-block">
+                <div className={`stat-number${metrics.ok ? " stat-success" : " stat-coral"}`}>
+                  {metrics.ok ? "OK" : "ERR"}
                 </div>
+                <div className="stat-label">Status</div>
               </div>
-              <div className="metric-cell">
-                <div className="metric-label">Prompt tokens</div>
-                <div className="metric-value">{metrics.promptTokens.toLocaleString()}</div>
+              <div className="metric-cell stat-block">
+                <div className="stat-number">{metrics.promptTokens.toLocaleString()}</div>
+                <div className="stat-label">Prompt Tok</div>
               </div>
-              <div className="metric-cell">
-                <div className="metric-label">Completion</div>
-                <div className="metric-value">{metrics.completionTokens.toLocaleString()}</div>
+              <div className="metric-cell stat-block">
+                <div className="stat-number">{metrics.completionTokens.toLocaleString()}</div>
+                <div className="stat-label">Output Tok</div>
               </div>
-              <div className="metric-cell">
-                <div className="metric-label">Tool calls</div>
-                <div className="metric-value">{metrics.toolCalls}</div>
+              <div className="metric-cell stat-block">
+                <div className="stat-number">{metrics.toolCalls}</div>
+                <div className="stat-label">Tool Calls</div>
               </div>
-              <div className="metric-cell">
-                <div className="metric-label">Subagents</div>
-                <div className="metric-value">{metrics.subagents}</div>
+              <div className="metric-cell stat-block">
+                <div className="stat-number">{metrics.subagents}</div>
+                <div className="stat-label">Subagents</div>
               </div>
-              <div className="metric-cell" style={{ gridColumn: "1 / -1" }}>
-                <div className="metric-label">Path conflicts</div>
-                <div
-                  className="metric-value"
-                  style={{ color: metrics.pathConflicts > 0 ? "var(--warn)" : "var(--text-primary)" }}
-                >
+              <div className="metric-cell stat-block" style={{ gridColumn: "1 / -1" }}>
+                <div className={`stat-number${metrics.pathConflicts > 0 ? " stat-coral" : ""}`}>
                   {metrics.pathConflicts}
                 </div>
+                <div className="stat-label">Path Conflicts</div>
               </div>
             </div>
           ) : null}
