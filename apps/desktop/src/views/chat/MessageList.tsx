@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { EmptyState } from "../../components/EmptyState";
-import { ChatIcon, JiinyAvatar } from "../../components/Icons";
+import { ChatIcon } from "../../components/Icons";
+import { JiinyAvatar } from "../../components/Logo";
 import type { LiveToolCall, Message } from "../../types";
 import { formatTime } from "../../utils/format";
 import { MarkdownText } from "../../utils/markdown";

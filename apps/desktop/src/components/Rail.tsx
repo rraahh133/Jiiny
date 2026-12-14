@@ -3,7 +3,6 @@ import type { NavTab, ThemeMode } from "../types";
 import {
   BoardIcon,
   ChatIcon,
-  LogoMark,
   MemoryIcon,
   MoonIcon,
   OrchestraIcon,
@@ -11,6 +10,7 @@ import {
   SettingsIcon,
   SunIcon,
 } from "./Icons";
+import { JiinyMark } from "./Logo";
 
 interface RailProps {
   active: NavTab;
@@ -34,7 +34,7 @@ export function Rail({ active, onSelect, theme, onToggleTheme, hasRunning, mockM
   return (
     <aside className="rail glass" aria-label="Primary navigation">
       <div className="rail-brand" title="Jiiny Kroombox">
-        <LogoMark size={40} />
+        <JiinyMark size={36} className="rail-brand-mark" />
         <span className="rail-brand-label">Jiiny</span>
       </div>
 

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+  <style>
+    .mark { stroke: #133c7e; }
+    @media (prefers-color-scheme: dark) {
+      .mark { stroke: #ffffff; }
+    }
+  </style>
+  <g class="mark" stroke-width="13" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M138 18 L92 31 L92 179 L58 169 L58 129 L22 139 L22 205 L138 238 Z" />
+    <path d="M138 18 L234 45 L234 211 L138 238" />
+    <line x1="186" y1="32" x2="186" y2="224" />
+  </g>
+</svg>

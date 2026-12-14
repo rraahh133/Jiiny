@@ -41,6 +41,25 @@
   border-radius: var(--radius-lg);
 }
 
+.jiiny-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-cream);
+  border: 1px solid var(--border);
+  color: var(--navy);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+[data-theme="dark"] .jiiny-avatar {
+  background: var(--surface-elevated);
+  border-color: var(--dark-hairline);
+  color: #ffffff;
+}
+
 .eyebrow {
   font-family: var(--font-mono);
   font-size: 10.5px;

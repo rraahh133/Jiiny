@@ -12,32 +12,6 @@ const svgProps = (size: number, className?: string) => ({
   className,
 });
 
-export function LogoMark({ size = 40 }: { size?: number }) {
-  return (
-    <span className="icon-tile" style={{ width: size, height: size }} aria-hidden="true">
-      <svg width={Math.round(size * 0.56)} height={Math.round(size * 0.56)} viewBox="0 0 24 24" fill="none">
-        <path
-          d="M15.8 4.2v10.2c0 3.3-2.1 5.4-5.4 5.4-2.1 0-3.7-.9-4.7-2.4l2.2-1.5c.6.9 1.4 1.4 2.4 1.4 1.6 0 2.7-1 2.7-2.9V4.2h2.8Z"
-          fill="#ffffff"
-        />
-      </svg>
-    </span>
-  );
-}
-
-export function JiinyAvatar({ size = 28 }: { size?: number }) {
-  return (
-    <span className="icon-tile icon-tile-sm" style={{ width: size, height: size }} aria-hidden="true">
-      <svg width={Math.round(size * 0.58)} height={Math.round(size * 0.58)} viewBox="0 0 24 24" fill="none">
-        <path
-          d="M15.8 4.2v10.2c0 3.3-2.1 5.4-5.4 5.4-2.1 0-3.7-.9-4.7-2.4l2.2-1.5c.6.9 1.4 1.4 2.4 1.4 1.6 0 2.7-1 2.7-2.9V4.2h2.8Z"
-          fill="#ffffff"
-        />
-      </svg>
-    </span>
-  );
-}
-
 export const ChatIcon = ({ size = 18, className }: IconProps) => (
   <svg {...svgProps(size, className)}>
     <path d="M21 12a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-2.9-.4-4.1-1L3 21l1.5-5.1A8.5 8.5 0 1 1 21 12Z" />
